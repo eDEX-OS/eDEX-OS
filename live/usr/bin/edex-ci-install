@@ -46,11 +46,11 @@ for d in proc sys dev run; do mount --rbind "/$d" "$ROOT/$d"; mount --make-rslav
 [ -d /sys/firmware/efi/efivars ] && mount --bind /sys/firmware/efi/efivars "$ROOT/sys/firmware/efi/efivars" 2>/dev/null || true
 chroot "$ROOT" /bin/bash -e <<'CHROOT'
 mkinitcpio -P >/dev/null
-useradd -m -G wheel,video,audio,input,storage,network,rfkill,lp,tor -s /usr/bin/fish edex
+useradd -m -G wheel,video,audio,input,storage,network,rfkill,lp,tor -s /usr/bin/zsh edex
 echo 'edex:edex' | chpasswd
 echo 'root:edex' | chpasswd
 echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/10-wheel
-systemctl enable NetworkManager greetd tailscaled nftables dnscrypt-proxy.socket edex-tor-mode edex-tailscale-operator bluetooth power-profiles-daemon systemd-timesyncd fstrim.timer >/dev/null 2>&1
+systemctl enable NetworkManager greetd tailscaled nftables dnscrypt-proxy.socket edex-tor-mode edex-tailscale-operator bluetooth power-profiles-daemon systemd-timesyncd fstrim.timer avahi-daemon cups.socket cups.path cups-browsed sshd >/dev/null 2>&1
 systemctl disable pacman-init edex-setup-live edex-ci-report edex-ci-install systemd-networkd systemd-networkd-wait-online systemd-resolved >/dev/null 2>&1 || true
 grub-install --target=i386-pc "$(lsblk -dpno PKNAME "$(findmnt -no SOURCE /boot/efi)" | head -1)" >/dev/null
 grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=eDEX-OS --removable >/dev/null 2>&1 || true

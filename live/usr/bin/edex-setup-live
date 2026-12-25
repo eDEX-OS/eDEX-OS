@@ -7,7 +7,7 @@ GROUPS_LIVE=wheel,adm,audio,video,input,storage,network,rfkill,users,tor
 # applied at boot (systemd-sysusers is gated on ConditionNeedsUpdate=/etc).
 if ! id liveuser >/dev/null 2>&1; then
     for g in ${GROUPS_LIVE//,/ }; do getent group "$g" >/dev/null || groupadd -r "$g"; done
-    useradd -u 1000 -U -m -k /etc/skel -c "eDEX Live User" -s /usr/bin/fish -G "$GROUPS_LIVE" liveuser
+    useradd -u 1000 -U -m -k /etc/skel -c "eDEX Live User" -s /usr/bin/zsh -G "$GROUPS_LIVE" liveuser
 else
     usermod -aG "$GROUPS_LIVE" liveuser
 fi

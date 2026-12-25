@@ -204,4 +204,112 @@ packagekit
 gnome-software
 discover
 flatpak-kcm
-brave-origin-bin
+
+# === LAPTOP PARITY ===
+# The reference eDEX-OS machine's explicitly installed packages, minus machine-specific items
+# (NVIDIA driver packages come from chwd per machine; mining tools, MSI keyboard tool, fleet agents
+# and other per-host services are left out).
+brave-bin
+visual-studio-code-bin
+wlrctl
+wtype
+ydotool
+dolphin
+gwenview
+okular
+partitionmanager
+meld
+mpv
+vlc
+vlc-plugins-all
+onlyoffice-bin
+thunderbird
+signal-desktop
+telegram-desktop
+discord
+qbittorrent
+moonlight-qt
+parsec-bin
+gpu-screen-recorder
+seahorse
+kwallet-pam
+system-config-printer
+simple-scan
+python-pyqt6
+qt5-wayland
+egl-wayland
+nvidia-prime
+# gaming
+steam
+heroic-games-launcher
+prismlauncher
+gamemode
+lib32-gamemode
+mangohud
+lib32-mangohud
+winetricks
+lib32-mesa
+lib32-pipewire
+lib32-vulkan-icd-loader
+lib32-vulkan-radeon
+# development
+github-cli
+git-lfs
+neovim
+micro
+jdk8-openjdk
+jdk17-openjdk
+jdk21-openjdk
+mingw-w64-gcc
+linux-cachyos-headers
+pahole
+clinfo
+# command-line tools
+bash-completion
+zsh-completions
+oh-my-zsh-git
+lsof
+pciutils
+plocate
+unzip
+zip
+rclone
+nmap
+openbsd-netcat
+inetutils
+net-tools
+traceroute
+whois
+snapper
+# network
+networkmanager-openconnect
+avahi
+nss-mdns
+# printing and scanning
+cups
+cups-browsed
+cups-filters
+cups-pdf
+ghostscript
+gsfonts
+gutenprint
+foomatic-db
+foomatic-db-engine
+foomatic-db-gutenprint-ppds
+foomatic-db-nonfree
+foomatic-db-nonfree-ppds
+foomatic-db-ppds
+hplip
+ipp-usb
+bluez-cups
+sane
+sane-airscan
+# audio firmware
+alsa-firmware
+alsa-ucm-conf
+# fonts
+noto-fonts-cjk
+ttf-fira-sans
+ttf-firacode-nerd
+ttf-liberation
+ttf-opensans

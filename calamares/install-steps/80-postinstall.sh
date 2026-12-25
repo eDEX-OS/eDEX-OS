@@ -17,6 +17,9 @@ chmod 750 /etc/tor/torrc.d
 echo off > /var/lib/edex-os/tor-mode
 systemd-tmpfiles --create edex-os.conf edex-greeter.conf >/dev/null 2>&1 || true
 
+echo "==> user services enabled for every user (gamemode, keyring, PipeWire)"
+systemctl --global enable gamemoded.service gnome-keyring-daemon.socket xdg-user-dirs.service >/dev/null 2>&1 || true
+
 echo "==> greetd: eDEX greeter"
 rm -f /etc/systemd/system/display-manager.service
 ln -sf /usr/lib/systemd/system/greetd.service /etc/systemd/system/display-manager.service
