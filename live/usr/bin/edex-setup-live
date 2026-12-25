@@ -15,7 +15,7 @@ fi
 passwd -d liveuser >/dev/null 2>&1 || true
 if [ ! -e "$HOME_DIR/.config/hypr/hyprland.lua" ]; then
     mkdir -p "$HOME_DIR"
-    cp -rT /etc/skel "$HOME_DIR"
+    cp -RT /etc/skel "$HOME_DIR"
 fi
 mkdir -p "$HOME_DIR/Desktop"
 cp -f /usr/share/applications/edex-install.desktop "$HOME_DIR/Desktop/" 2>/dev/null || true

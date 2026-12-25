@@ -5,9 +5,9 @@ set -euo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "must run as root" >&2; exit 1; }
 conf=${PACMAN_CONF:-/etc/pacman.conf}
 level=""
-if /lib/ld-linux-x86-64.so.2 --help 2>/dev/null | grep -q 'x86-64-v4 (supported, searched)'; then
+if /lib/ld-linux-x86-64.so.2 --help 2>/dev/null | grep -F 'x86-64-v4 (supported, searched)' >/dev/null; then
     level=v4
-elif /lib/ld-linux-x86-64.so.2 --help 2>/dev/null | grep -q 'x86-64-v3 (supported, searched)'; then
+elif /lib/ld-linux-x86-64.so.2 --help 2>/dev/null | grep -F 'x86-64-v3 (supported, searched)' >/dev/null; then
     level=v3
 fi
 if [ -z "$level" ]; then
