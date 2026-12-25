@@ -11,11 +11,9 @@ plymouth-set-default-theme edex-os || true
 
 echo "==> default target and runtime state"
 systemctl set-default graphical.target
-mkdir -p /etc/tor/torrc.d /var/lib/edex-os
-chgrp tor /etc/tor/torrc.d 2>/dev/null || true
-chmod 750 /etc/tor/torrc.d
-echo off > /var/lib/edex-os/tor-mode
-systemd-tmpfiles --create edex-os.conf edex-greeter.conf >/dev/null 2>&1 || true
+mkdir -p /var/lib/edex-os /var/lib/edex-tor
+echo off > /var/lib/edex-tor/tor-mode
+systemd-tmpfiles --create edex-os.conf edex-de-tor.conf edex-greeter.conf >/dev/null 2>&1 || true
 
 echo "==> user services enabled for every user (gamemode, keyring, PipeWire)"
 systemctl --global enable gamemoded.service gnome-keyring-daemon.socket xdg-user-dirs.service >/dev/null 2>&1 || true

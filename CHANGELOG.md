@@ -20,6 +20,9 @@
 * **zsh with Oh My Zsh is the default shell** (theme darkblood, git plugin); fish stays installed.
 * Brave comes from `brave-bin` and is the default browser (replaces Brave Origin).
 * NVIDIA drivers are still chosen per machine by `chwd`.
+* The Tor modes (`edex-tor-mode`, `edex-tor-bridges`, `edex-tor-mode.service`) now come from
+  eDEX-DE, which runs its own `edex-tor.service`; eDEX-OS no longer ships its copies or a
+  `tor.service` override. Behaviour is unchanged: off by default, socks5, fail-closed transparent.
 * **The ISO is about 5 GB**, more than GitHub's 2 GiB file limit, so the release attaches it in
   parts: `cat edex-os-x86_64-2.0.0.iso.part* > edex-os-x86_64-2.0.0.iso`, then check it against
   the `.sha256`. Installing needs a 32 GB disk.

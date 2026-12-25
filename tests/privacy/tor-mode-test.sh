@@ -17,7 +17,7 @@ ss -ltn | grep ':9050 ' >/dev/null && ok "tor listening on 9050" || ko "tor not 
 
 # Transparent mode: load the table directly (no bootstrap wait) and verify the policy.
 uid=$(id -u tor)
-sed -e "s/@TOR_UID@/$uid/" -e 's/^\(\s*\)# @TAILSCALE@ /\1/' /usr/share/edex-os/tor/transparent.nft | nft -f - && ok "transparent table loads" || ko "transparent table fails to load"
+sed -e "s/@TOR_UID@/$uid/" -e 's/^\(\s*\)# @TAILSCALE@ /\1/' /usr/share/edex-de/tor/transparent.nft | nft -f - && ok "transparent table loads" || ko "transparent table fails to load"
 nft list chain inet edex-tor filter_output | grep 'policy drop' >/dev/null && ok "output policy is drop (fail closed)" || ko "output policy not drop"
 # A plain UDP packet to the internet must be dropped, not sent.
 if timeout 3 bash -c 'echo x > /dev/udp/9.9.9.9/9999' 2>/dev/null; then

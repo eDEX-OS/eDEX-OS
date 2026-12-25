@@ -21,7 +21,7 @@ mkdir -p "$HOME_DIR/Desktop"
 cp -f /usr/share/applications/edex-install.desktop "$HOME_DIR/Desktop/" 2>/dev/null || true
 chown -R liveuser:liveuser "$HOME_DIR"
 # Tor is off until the user turns it on from the privacy panel.
-mkdir -p /var/lib/edex-os
-echo off > /var/lib/edex-os/tor-mode
+mkdir -p /var/lib/edex-os /var/lib/edex-tor
+echo off > /var/lib/edex-tor/tor-mode
 echo off > /run/edex-tor-mode
 echo "eDEX-OS live setup complete"

@@ -7,7 +7,7 @@ fail=0
 check() { echo "==> $1"; nft -c -f "$1" || fail=1; }
 check "$ROOT/system-settings/etc/edex-os/nftables.conf"
 tmp=$(mktemp)
-sed -e 's/@TOR_UID@/43/' "$ROOT/system-settings/usr/share/edex-os/tor/transparent.nft" > "$tmp"
+sed -e 's/@TOR_UID@/43/' "$ROOT/desktop/packaging/tor/transparent.nft" > "$tmp"
 echo "==> transparent.nft (strict)"; nft -c -f "$tmp" || fail=1
 sed -i 's/^\(\s*\)# @TAILSCALE@ /\1/' "$tmp"
 echo "==> transparent.nft (with Tailscale exemptions)"; nft -c -f "$tmp" || fail=1

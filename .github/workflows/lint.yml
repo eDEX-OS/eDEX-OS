@@ -17,5 +17,7 @@ jobs:
       - name: Tools
         run: pacman -Syu --noconfirm --needed git shellcheck yamllint nftables python >/dev/null
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: scripts/lint.sh

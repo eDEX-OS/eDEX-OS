@@ -14,7 +14,7 @@ Packages and where their files go:
 | Package | Files |
 |---|---|
 | edex-de | `/usr/bin/{edex-de,edex-greeter,edex-session}`, `/usr/share/edex-de/{hypr,themes,backgrounds}`, user unit, skel Lua, greeter config |
-| edex-os-settings | `/etc/edex-os/{torrc,nftables.conf,dnscrypt-proxy.toml,resolv.conf}`, service drop-ins, NM/sysctl/tmpfiles/polkit, `/usr/bin/edex-*` helpers, `edex-tor-mode.service`, `edex-tailscale-operator.service`, `/usr/share/edex-os/tor/*` |
+| edex-os-settings | `/etc/edex-os/{nftables.conf,dnscrypt-proxy.toml,resolv.conf}`, service drop-ins, NM/sysctl/tmpfiles/polkit, `/usr/bin/edex-*` helpers, `edex-tailscale-operator.service`, `/usr/share/edex-os/tor/*` |
 | edex-os-branding | Plymouth theme, GRUB theme + fonts, wallpapers, icons, `/etc/default/grub.d/90-edex-os.cfg`, `/usr/lib/os-release-edex` |
 | edex-os-calamares-config | `/etc/edex-os/calamares`, `/usr/bin/edex-install`, desktop entry, polkit rule, `/usr/share/edex-os/install-steps` |
 | edex-os-greetd-config | `/etc/edex-os/greetd.toml`, greetd drop-in, PAM reference |

@@ -71,7 +71,7 @@ pull request when eDEX-DE has a new release tag.
 desktop/                 git submodule → eDEX-OS/eDEX-DE (built into the edex-de package)
 iso/                     archiso profile: profiledef.sh, packages.x86_64, pacman.conf.in, airootfs/, grub/, syslinux/
 packages/                PKGBUILDs built from this tree (see packages/README.md)
-system-settings/         edex-os-settings: /etc/edex-os/{torrc,nftables.conf,dnscrypt-proxy.toml}, helpers, units, polkit
+system-settings/         edex-os-settings: /etc/edex-os/{nftables.conf,dnscrypt-proxy.toml}, helpers, units, polkit (Tor modes come with edex-de)
 live/                    edex-os-live: live autologin, live user setup, CI hooks
 calamares/               edex-os-calamares-config: /etc/edex-os/calamares, edex-install, install-steps/
 packaging/greetd/        edex-os-greetd-config

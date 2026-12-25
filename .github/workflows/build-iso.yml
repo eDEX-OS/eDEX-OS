@@ -157,7 +157,17 @@ jobs:
         with:
           name: edex-os-iso
           path: out/
+      - name: Skip when the release was already published (e.g. built and tested locally)
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets | length' 2>/dev/null | grep -qv '^0$'; then
+            echo "Release $TAG already has assets; not replacing them."
+            echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
       - name: Release notes from CHANGELOG
+        if: steps.existing.outputs.skip != '1'
         run: |
           V=${TAG#v}
           awk -v v="$V" 'BEGIN{p=0} /^## /{p = ($2 == v)} p' CHANGELOG.md > notes.md
@@ -171,6 +181,7 @@ jobs:
             printf '\n### Verify\n```\nsha256sum -c edex-os-x86_64-*.iso.sha256\n```\n' >> notes.md
           fi
       - uses: softprops/action-gh-release@v2
+        if: steps.existing.outputs.skip != '1'
         with:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
