@@ -70,7 +70,8 @@ if [ ! -f "$ROOT/desktop/Cargo.toml" ]; then
     exit 1
 fi
 DE_REV=$(git -C "$ROOT/desktop" rev-parse --short HEAD)
-if ls "$OUT"/edex-de-*.pkg.tar.zst >/dev/null 2>&1 && [ "${EDEX_REBUILD_DE:-0}" != 1 ]; then
+DE_VER=$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/desktop/Cargo.toml" | head -1)
+if ls "$OUT"/edex-de-"$DE_VER"-*.pkg.tar.zst >/dev/null 2>&1 && [ "${EDEX_REBUILD_DE:-0}" != 1 ]; then
     msg "reusing the edex-de package already in $OUT (set EDEX_REBUILD_DE=1 to rebuild)"
 else
     msg "building edex-de from desktop/ ($DE_REV)"

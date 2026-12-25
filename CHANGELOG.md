@@ -17,6 +17,8 @@
 * **Services as on the laptop:** printing (CUPS, cups-browsed), Avahi, and the SSH server are
   enabled on installed systems (the firewall still only lets inbound traffic in over Tailscale);
   GameMode, GNOME Keyring and xdg-user-dirs run for every user.
+* As on the laptop, the login screen unlocks GNOME Keyring / KWallet with your password, and
+  `.local` names resolve through Avahi (nss-mdns).
 * **zsh with Oh My Zsh is the default shell** (theme darkblood, git plugin); fish stays installed.
 * Brave comes from `brave-bin` and is the default browser (replaces Brave Origin).
 * NVIDIA drivers are still chosen per machine by `chwd`.

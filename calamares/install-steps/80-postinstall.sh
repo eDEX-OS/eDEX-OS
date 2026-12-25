@@ -15,7 +15,12 @@ mkdir -p /var/lib/edex-os /var/lib/edex-tor
 echo off > /var/lib/edex-tor/tor-mode
 systemd-tmpfiles --create edex-os.conf edex-de-tor.conf edex-greeter.conf >/dev/null 2>&1 || true
 
-echo "==> user services enabled for every user (gamemode, keyring, PipeWire)"
+echo "==> .local names through Avahi (nss-mdns)"
+if ! grep -q mdns_minimal /etc/nsswitch.conf; then
+    sed -i '/^hosts:/s/ resolve / mdns_minimal [NOTFOUND=return] resolve /' /etc/nsswitch.conf
+fi
+
+echo "==> user services enabled for every user (gamemode, keyring, xdg-user-dirs)"
 systemctl --global enable gamemoded.service gnome-keyring-daemon.socket xdg-user-dirs.service >/dev/null 2>&1 || true
 
 echo "==> greetd: eDEX greeter"

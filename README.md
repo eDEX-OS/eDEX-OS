@@ -83,7 +83,7 @@ docs/                    building, testing, architecture, installer, privacy
 
 ## Privacy semantics
 
-* **Tor off** (default): nothing is routed through Tor; `tor.service` is stopped.
+* **Tor off** (default): nothing is routed through Tor; eDEX's `edex-tor.service` is stopped.
 * **socks5**: Tor listens on `127.0.0.1:9050`; only applications configured to use it are anonymised.
 * **transparent**: `edex-tor-mode transparent` writes `/etc/tor/torrc.d/50-transparent.conf`, loads the
   `inet edex-tor` table (TCP → TransPort 9040, DNS → DNSPort 5353, everything else dropped), waits for Tor

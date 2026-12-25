@@ -197,8 +197,7 @@ macchanger
 # === SOFTWARE ===
 # Flatpak with Flathub (/etc/flatpak/remotes.d). GNOME Software handles Flatpak and, through
 # PackageKit, pacman packages; KDE Discover handles Flatpak only (no packagekit-qt6: KDE and CachyOS
-# advise against Discover managing pacman packages). Brave Origin comes from the AUR, built into
-# [edex-os].
+# advise against Discover managing pacman packages). Brave comes from brave-bin (laptop parity).
 flatpak
 packagekit
 gnome-software

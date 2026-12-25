@@ -1,4 +1,5 @@
-/* eDEX-DE runs (Tor helpers: eDEX-DE's own 50-edex-de-tor.rules) privileged helpers through pkexec; members of wheel may run exactly these. */
+/* eDEX-DE runs privileged helpers through pkexec; members of wheel may run exactly these.
+ * (The Tor helpers are allowed by eDEX-DE's own 50-edex-de-tor.rules.) */
 polkit.addRule(function(action, subject) {
     if (action.id == "org.freedesktop.policykit.exec" && subject.isInGroup("wheel")) {
         var program = action.lookup("program");

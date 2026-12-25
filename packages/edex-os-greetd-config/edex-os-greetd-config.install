@@ -3,6 +3,11 @@ post_install() {
     if [ -f /etc/pam.d/greetd ] && ! grep -q pam_fprintd /etc/pam.d/greetd; then
         sed -i '0,/^auth/s//auth       sufficient   pam_fprintd.so max-tries=3 timeout=30\nauth/' /etc/pam.d/greetd
     fi
+    # Unlock GNOME Keyring / KWallet with the login password (as on the reference laptop).
+    if [ -f /etc/pam.d/greetd ] && ! grep -q pam_gnome_keyring /etc/pam.d/greetd; then
+        printf '%s\n' 'auth       optional     pam_gnome_keyring.so' '-auth      optional     pam_kwallet5.so' \
+            'session    optional     pam_gnome_keyring.so auto_start' '-session   optional     pam_kwallet5.so auto_start' >> /etc/pam.d/greetd
+    fi
     systemctl daemon-reload >/dev/null 2>&1 || true
 }
 post_upgrade() {
