@@ -62,8 +62,7 @@ jobs:
           ISO=$(ls edex-os-*.iso | head -1)
           NEW="${{ steps.version.outputs.iso_name }}"
           [ "$ISO" = "$NEW" ] || mv "$ISO" "$NEW"
-          SIZE=$(stat -c %s "$NEW"); echo "ISO size: $SIZE bytes"
-          [ "$SIZE" -lt 2147483648 ] || { echo "::error::ISO is $SIZE bytes, over the 2 GiB GitHub release-asset limit"; exit 1; }
+          SIZE=$(stat -c %s "$NEW"); echo "ISO size: $SIZE bytes (split into parts at release when over 2 GiB)"
           rm -f ./*.sha256 ./*.sha512
           sha256sum "$NEW" > "$NEW.sha256"
           sha512sum "$NEW" > "$NEW.sha512"
@@ -163,7 +162,14 @@ jobs:
           V=${TAG#v}
           awk -v v="$V" 'BEGIN{p=0} /^## /{p = ($2 == v)} p' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "eDEX-OS $V" > notes.md
-          printf '\n### Verify\n```\nsha256sum -c edex-os-x86_64-*.iso.sha256\n```\n' >> notes.md
+          ISO=$(ls out/edex-os-*.iso | head -1)
+          scripts/split-iso.sh "$ISO"
+          if ls out/*.part00 >/dev/null 2>&1; then
+            N=$(basename "$ISO")
+            printf '\n### Download\nThe ISO is larger than 2 GiB, so it is attached in parts. Join and verify:\n```\ncat %s.part* > %s\nsha256sum -c %s.sha256\n```\n' "$N" "$N" "$N" >> notes.md
+          else
+            printf '\n### Verify\n```\nsha256sum -c edex-os-x86_64-*.iso.sha256\n```\n' >> notes.md
+          fi
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
@@ -173,6 +179,7 @@ jobs:
           prerelease: ${{ contains(env.TAG, '-') }}
           files: |
             out/*.iso
+            out/*.iso.part*
             out/*.sha256
             out/*.sha512
             out/*.asc

@@ -18,7 +18,7 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 [ -f "$ISO" ] || { echo "no ISO found" >&2; exit 1; }
 OUT="$ROOT/out/test"; mkdir -p "$OUT"
 DISK="$OUT/install.qcow2"
-rm -f "$DISK"; qemu-img create -f qcow2 "$DISK" 24G >/dev/null
+rm -f "$DISK"; qemu-img create -f qcow2 "$DISK" 48G >/dev/null
 
 ovmf=""
 for f in /usr/share/edk2/x64/OVMF_CODE.4m.fd /usr/share/edk2/x64/OVMF_CODE.fd /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd; do
