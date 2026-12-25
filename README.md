@@ -101,8 +101,8 @@ docs/                    building, testing, architecture, installer, privacy
 * NVIDIA: the live session draws with the open-source driver (nouveau + NVK) even after chwd has
   fetched NVIDIA's driver, since the running kernel module cannot be swapped; the installed system
   boots with NVIDIA's driver. Without internet during and after installation, run `sudo chwd -a`.
-* The installer is the CachyOS Calamares build. It is currently linked against boost 1.91 while Arch ships a
-  newer boost, so the live medium carries `edex-os-boost-compat` (the Boost 1.91 runtime from the Arch archive,
+* The installer is the CachyOS Calamares build. It is currently linked against Boost 1.92 and KPMcore 13 while
+  Arch ships newer ones, so the live medium carries `edex-os-boost-compat` (those runtimes and KPMcore's plugins from the Arch archive,
   checksum-pinned, in a private library directory used only by `edex-install`; removed on install). Drop it
   once CachyOS rebuilds Calamares; the boot test's `installer-ok` marker checks that the installer links.
 * Tor transparent mode + Tailscale: Tailscale traffic bypasses Tor by design (WireGuard cannot go through

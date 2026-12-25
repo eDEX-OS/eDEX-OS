@@ -22,6 +22,10 @@
 * **zsh with Oh My Zsh is the default shell** (theme darkblood, git plugin); fish stays installed.
 * Brave comes from `brave-bin` and is the default browser (replaces Brave Origin).
 * NVIDIA drivers are still chosen per machine by `chwd`.
+* The installer starts again: `edex-os-boost-compat` now carries the Boost 1.92 and KPMcore 13
+  (26.08) runtimes that the current CachyOS Calamares build needs.
+* Packages built from a checkout with a strict umask no longer ship unreadable files (DNS failed
+  to start because dnscrypt-proxy could not read its resolver list).
 * The Tor modes (`edex-tor-mode`, `edex-tor-bridges`, `edex-tor-mode.service`) now come from
   eDEX-DE, which runs its own `edex-tor.service`; eDEX-OS no longer ships its copies or a
   `tor.service` override. Behaviour is unchanged: off by default, socks5, fail-closed transparent.

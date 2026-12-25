@@ -50,6 +50,10 @@ build_local() {
     for tree in "$@"; do
         cp -a "$ROOT/$tree/." "$stage/"
     done
+    # git only records 644/755: a checkout made with a strict umask (077) must not leak 0700/0600
+    # modes into the packages (dnscrypt-proxy could not read /usr/share/edex-os). PKGBUILDs set
+    # any deliberately restrictive modes themselves.
+    chmod -R u+rwX,go+rX,go-w "$stage"
     tar -C "$dir" -cf "$dir/$name-$VERSION.tar" "$name-$VERSION"
     rm -rf -- "${stage:?}"
     sed -e "s/^pkgver=.*/pkgver=$VERSION/" "$ROOT/packages/$name/PKGBUILD" > "$dir/PKGBUILD"
