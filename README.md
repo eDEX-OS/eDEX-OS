@@ -12,22 +12,24 @@ Hyprland, with a matching greetd login screen.
 | Area | What you get |
 |---|---|
 | Kernel & packages | `linux-cachyos`; the installer enables the x86-64-v3/v4 CachyOS repositories your CPU supports |
-| Desktop | Hyprland + eDEX-DE 4: terminal, file browser, dashboard, on-screen keyboard, launcher, 14-category settings, privacy panel, notifications, power menu, eDEX Link (phone on the desktop), Aetheris sidebar, `edex-greeter` under `cage` |
-| Tor | `edex-tor-mode off / socks5 / transparent`: transparent mode redirects all TCP and DNS through Tor with a **fail-closed** nftables policy (LAN, DHCP and Tailscale excepted; `--strict` blocks Tailscale too) and rolls back if Tor cannot bootstrap; obfs4 (lyrebird) and Snowflake bridges |
+| Desktop | Hyprland + eDEX-DE 4.15: terminal, file browser, dashboard, on-screen keyboard, launcher, 14-category settings, privacy panel, notifications, power menu, eDEX Link (phone on the desktop), Aetheris sidebar, `edex-greeter` under `cage` |
+| Tor | `edex-tor-mode off / socks5 / transparent`: transparent mode redirects all TCP and DNS through Tor with a **fail-closed** nftables policy (LAN, DHCP and Tailscale excepted; `--strict` blocks Tailscale too) and rolls back if Tor cannot bootstrap; obfs4 (lyrebird) and Snowflake bridges; Tor Browser launcher, OnionShare, torsocks, proxychains-ng, nyx |
 | Tailscale | pre-installed, your user is made the operator, exit nodes / LAN access / advertising from the privacy panel |
 | VPN | WireGuard (create tunnels from the privacy panel) and OpenVPN through NetworkManager |
 | DNS | dnscrypt-proxy (DNSSEC, no-log resolvers) is the system resolver; NetworkManager never rewrites `resolv.conf` |
 | Firewall | nftables `edex-filter`: inbound denied, Tailscale allowed, forwarding only for Tailscale exit-node use |
 | Privacy defaults | MAC randomisation, RFC 4941 IPv6 temporary addresses, no connectivity probes, kernel hardening sysctls |
-| Drivers | CachyOS `chwd` installs hardware drivers automatically once there is internet (live USB, installer, or first boot), including the NVIDIA driver |
+| Drivers | CachyOS `chwd` installs hardware drivers automatically once there is internet (live USB, installer, or first boot), including the NVIDIA driver; pre-installed: Marvell Wi-Fi and NVIDIA firmware, Broadcom STA Wi-Fi (DKMS), Intel VA-API, hybrid-GPU switching, Thunderbolt (bolt), tablet sensors, fwupd, iPhone tethering, ModemManager |
 | Installer | Calamares (CachyOS build) with an eDEX-OS configuration: btrfs subvolumes, LUKS, GRUB (UEFI + BIOS), Plymouth, greetd, live bits removed |
 | Boot | GRUB (UEFI) and syslinux (BIOS) with eDEX themes, Plymouth splash, copy-to-RAM / safe-graphics / serial entries |
 | Software | pacman with the Arch and CachyOS repositories, `yay` and `paru` for the AUR, Flatpak with Flathub, GNOME Software (Flatpak + pacman via PackageKit), KDE Discover (Flatpak), Homebrew (`brew` installs itself into `/home/linuxbrew/.linuxbrew` on first use) |
-| Apps | the reference laptop's set: Brave (default browser), VS Code, OnlyOffice, Thunderbird, Signal, Telegram, Discord, qBittorrent, mpv, VLC, Dolphin, Gwenview, Okular, Partition Manager, Meld, ranger, kitty; zsh with Oh My Zsh (default shell) and fish; Qt, GTK and KDE apps follow the eDEX theme (qt6ct, adw-gtk3, Papirus) |
+| Apps | the reference laptop's set: Brave (default browser), VS Code, Proton Pass, Proton Mail, Proton Drive (unofficial client), OnlyOffice, Thunderbird, Signal, Telegram, Discord, qBittorrent, mpv, VLC, Dolphin, Gwenview, Okular, Partition Manager, Meld, ranger, kitty; zsh with Oh My Zsh (default shell) and fish; Qt, GTK and KDE apps follow the eDEX theme (qt6ct, adw-gtk3, Papirus) |
 | Gaming | Steam, Heroic, Prism Launcher, GameMode, MangoHud, 32-bit Mesa/Vulkan, Moonlight, Parsec |
-| Development | git, git-lfs, GitHub CLI, Neovim, micro, OpenJDK 8/17/21, MinGW-w64, base-devel, kernel headers |
+| Development | git, git-lfs, GitHub CLI, Neovim, micro, OpenJDK 8/17/21, MinGW-w64, base-devel, kernel headers, QEMU with OVMF |
+| Host drives & rescue | `hostdrives` lists and mounts the other drives of the computer under `/mnt/host` (NTFS, FAT/exFAT, HFS+, APFS, ext4/btrfs/xfs/f2fs, LVM, RAID; unlocks LUKS and BitLocker); udiskie automounts removable drives; dislocker, hfsprogs, APFS (apfs-fuse, linux-apfs-rw), FileVault (libfvde), TestDisk, GParted, smartmontools, nwipe |
+| Privacy & security tools | VeraCrypt, mat2, BleachBit, GnuPG, age, YubiKey Manager, libfido2, Wireshark (CLI), nmap, aircrack-ng, macchanger |
 | Printing | CUPS (enabled), cups-browsed, HPLIP, Gutenprint, Foomatic, SANE + airscan, Avahi/mDNS |
-| Extras | pipewire, bluetooth, fprintd, power-profiles-daemon, SSH server (enabled; reachable over Tailscale only), snapper, rclone |
+| Extras | pipewire, bluetooth, fprintd, power-profiles-daemon, SSH server (enabled; reachable over Tailscale only), snapper, rclone, aria2, pv |
 
 Live medium: user `liveuser` (no password, passwordless sudo), root password `edex`. The desktop starts
 automatically; press the **INSTALL** button in the top bar, run `edex-install`, or pick "Install eDEX-OS"
@@ -75,6 +77,7 @@ system-settings/         edex-os-settings: /etc/edex-os/{nftables.conf,dnscrypt-
 live/                    edex-os-live: live autologin, live user setup, CI hooks
 calamares/               edex-os-calamares-config: /etc/edex-os/calamares, edex-install, install-steps/
 packaging/greetd/        edex-os-greetd-config
+packaging/portable-tools/ edex-os-portable-tools: hostdrives, polkit rules, udiskie user service, launcher entries
 branding/                src/*.svg → generated artwork (scripts/make-artwork.sh); Plymouth + GRUB themes
 scripts/                 ci-build-iso.sh, build-packages.sh, make-artwork.sh, test-iso.sh, test-install.sh, lint.sh
 tests/privacy/           nft lint and the live Tor-mode test

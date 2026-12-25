@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.1.0 — unreleased
+
+Ships **eDEX-DE 4.15.0** and the package set chosen for the eDEX-OS USB stick.
+
+* **eDEX-DE 4.15.0** (from 4.13.1): Wispr dictation in the Aetheris window and sidebar, Aetheris
+  stop controls and resizable panels, many fixes; see eDEX-DE's changelog.
+* **Proton apps:** Proton Pass and Proton Mail (CachyOS repository) and the unofficial Proton
+  Drive client `proton-drive-for-linux-bin` (AUR, pinned).
+* **New package `edex-os-portable-tools`:** `hostdrives` lists, mounts (`/mnt/host`), unlocks
+  (LUKS, BitLocker) and unmounts the other drives of the computer, and clears Windows Fast Startup
+  only after you type YES; "Host Drives" and "Host Files (root)" launcher entries; a polkit rule
+  lets the active local wheel user mount and unlock drives without a password (formatting still
+  asks); udiskie automounts removable drives in the eDEX-DE session.
+* **Host-drive and rescue tools:** NILFS, UDF, mtools, APFS (`apfsprogs`, `linux-apfs-rw-dkms`),
+  gvfs-smb, TestDisk, GParted, hdparm; from the AUR (pinned): dislocker, hfsprogs, apfs-fuse-git,
+  libfvde-git, nwipe.
+* **Tor and privacy tools:** Tor Browser launcher, OnionShare, proxychains-ng, VeraCrypt, mat2,
+  BleachBit, wireshark-cli, aircrack-ng, GnuPG, age, YubiKey Manager, libfido2.
+* **Drivers for more machines:** Marvell Wi-Fi and NVIDIA (nouveau) firmware, Intel VA-API
+  (`intel-media-driver`, `libva-intel-driver`), Broadcom STA Wi-Fi (`broadcom-wl-dkms`),
+  switcheroo-control, bolt (Thunderbolt), iio-sensor-proxy, fwupd, usbmuxd, ModemManager,
+  usb_modeswitch, and `mesa-utils`, `vulkan-tools`, `libva-utils` for diagnostics.
+* **Laptop parity:** aria2, pv, QEMU (`qemu-base`, `qemu-ui-gtk`, `edk2-ovmf`).
+
 ## 2.0.0 — 2026-12-24
 
 **eDEX-OS is now the same system as the reference eDEX-OS laptop**, with eDEX-DE 4.13.1.
