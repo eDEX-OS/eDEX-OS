@@ -2,3 +2,9 @@
 lyrebird             a34a76f941d0a9173ca0c0be27bc74d65fc3909a
 visual-studio-code-bin 4f3dc3ef8fdf372b70b5293e1d768bab79b07e6a
 wlrctl               6111475439cdb96e6c62240e53bfb008e872a914
+proton-drive-for-linux-bin 399faac685bb1ca024e91140e1e613809fcd989c
+dislocker            da63d6193748b8b2e16fdabb5d29b84665ab107b
+hfsprogs             17a6ceb8548ae71b953a89c46592a9c0dd823b45
+apfs-fuse-git        87456e47632bc328645c3083aecca3f261c67e97
+libfvde-git          3c5bc0e786f758aef116242c16612ade0c681979
+nwipe                d309fe3c42a80739fa0832adcc1aa3c1e4207b75

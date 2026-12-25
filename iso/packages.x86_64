@@ -11,6 +11,14 @@ edex-os-live
 edex-os-boost-compat
 lyrebird
 snowflake-pt-client
+edex-os-portable-tools
+# AUR (scripts/aur-packages.txt): Proton Drive client, BitLocker/HFS+/APFS/FileVault access, disk wiping
+proton-drive-for-linux-bin
+dislocker
+hfsprogs
+apfs-fuse-git
+libfvde-git
+nwipe
 
 # === BASE SYSTEM ===
 base
@@ -81,6 +89,17 @@ gvfs-mtp
 smartmontools
 nvme-cli
 usbutils
+# host-drive access and rescue (edex-os-portable-tools: hostdrives, udiskie automount)
+nilfs-utils
+udftools
+mtools
+apfsprogs
+linux-apfs-rw-dkms
+udiskie
+gvfs-smb
+testdisk
+gparted
+hdparm
 
 # === NETWORK ===
 networkmanager
@@ -122,6 +141,26 @@ libnotify
 brightnessctl
 power-profiles-daemon
 accountsservice
+
+# === DRIVERS ===
+# Portable hardware coverage: Marvell Wi-Fi and NVIDIA firmware, Intel VA-API (new and legacy),
+# Broadcom STA Wi-Fi, hybrid-GPU switching, Thunderbolt, tablet sensors, firmware updates, iPhone
+# tethering, mobile broadband, and GPU diagnostics.
+linux-firmware-marvell
+nouveau-fw
+intel-media-driver
+libva-intel-driver
+broadcom-wl-dkms
+switcheroo-control
+bolt
+iio-sensor-proxy
+fwupd
+usbmuxd
+modemmanager
+usb_modeswitch
+mesa-utils
+vulkan-tools
+libva-utils
 
 # === AUDIO ===
 pipewire
@@ -193,6 +232,18 @@ openvpn
 dnscrypt-proxy
 nftables
 macchanger
+torbrowser-launcher
+onionshare
+proxychains-ng
+veracrypt
+mat2
+bleachbit
+wireshark-cli
+aircrack-ng
+gnupg
+age
+yubikey-manager
+libfido2
 
 # === SOFTWARE ===
 # Flatpak with Flathub (/etc/flatpak/remotes.d). GNOME Software handles Flatpak and, through
@@ -211,6 +262,8 @@ flatpak-kcm
 brave-bin
 visual-studio-code-bin
 wlrctl
+proton-pass
+proton-mail-bin
 wtype
 ydotool
 dolphin
@@ -267,6 +320,9 @@ mingw-w64-gcc
 linux-cachyos-headers
 pahole
 clinfo
+qemu-base
+qemu-ui-gtk
+edk2-ovmf
 # command-line tools
 bash-completion
 zsh-completions
@@ -277,6 +333,8 @@ plocate
 unzip
 zip
 rclone
+aria2
+pv
 nmap
 openbsd-netcat
 inetutils
