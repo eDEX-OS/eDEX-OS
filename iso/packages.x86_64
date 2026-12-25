@@ -239,6 +239,10 @@ python-pyqt6
 qt5-wayland
 egl-wayland
 nvidia-prime
+# eDEX-DE optional features: eDEX Link sign-in window, Modern preset font
+webkit2gtk-4.1
+python-gobject
+inter-font
 # gaming
 steam
 heroic-games-launcher

@@ -12,7 +12,7 @@ Hyprland, with a matching greetd login screen.
 | Area | What you get |
 |---|---|
 | Kernel & packages | `linux-cachyos`; the installer enables the x86-64-v3/v4 CachyOS repositories your CPU supports |
-| Desktop | Hyprland 0.56 + eDEX-DE 3: terminal, file browser, dashboard, on-screen keyboard, launcher, 14-category settings, privacy panel, notifications, power menu, `edex-greeter` under `cage` |
+| Desktop | Hyprland + eDEX-DE 4: terminal, file browser, dashboard, on-screen keyboard, launcher, 14-category settings, privacy panel, notifications, power menu, eDEX Link (phone on the desktop), Aetheris sidebar, `edex-greeter` under `cage` |
 | Tor | `edex-tor-mode off / socks5 / transparent`: transparent mode redirects all TCP and DNS through Tor with a **fail-closed** nftables policy (LAN, DHCP and Tailscale excepted; `--strict` blocks Tailscale too) and rolls back if Tor cannot bootstrap; obfs4 (lyrebird) and Snowflake bridges |
 | Tailscale | pre-installed, your user is made the operator, exit nodes / LAN access / advertising from the privacy panel |
 | VPN | WireGuard (create tunnels from the privacy panel) and OpenVPN through NetworkManager |
@@ -23,8 +23,11 @@ Hyprland, with a matching greetd login screen.
 | Installer | Calamares (CachyOS build) with an eDEX-OS configuration: btrfs subvolumes, LUKS, GRUB (UEFI + BIOS), Plymouth, greetd, live bits removed |
 | Boot | GRUB (UEFI) and syslinux (BIOS) with eDEX themes, Plymouth splash, copy-to-RAM / safe-graphics / serial entries |
 | Software | pacman with the Arch and CachyOS repositories, `yay` and `paru` for the AUR, Flatpak with Flathub, GNOME Software (Flatpak + pacman via PackageKit), KDE Discover (Flatpak), Homebrew (`brew` installs itself into `/home/linuxbrew/.linuxbrew` on first use) |
-| Apps | Brave Origin (default browser), ranger (file manager, in the eDEX terminal), kitty, fish, nemo; Qt, GTK and KDE apps follow the eDEX theme (qt6ct, adw-gtk3, Papirus) |
-| Extras | pipewire, bluetooth, fprintd, power-profiles-daemon |
+| Apps | the reference laptop's set: Brave (default browser), VS Code, OnlyOffice, Thunderbird, Signal, Telegram, Discord, qBittorrent, mpv, VLC, Dolphin, Gwenview, Okular, Partition Manager, Meld, ranger, kitty; zsh with Oh My Zsh (default shell) and fish; Qt, GTK and KDE apps follow the eDEX theme (qt6ct, adw-gtk3, Papirus) |
+| Gaming | Steam, Heroic, Prism Launcher, GameMode, MangoHud, 32-bit Mesa/Vulkan, Moonlight, Parsec |
+| Development | git, git-lfs, GitHub CLI, Neovim, micro, OpenJDK 8/17/21, MinGW-w64, base-devel, kernel headers |
+| Printing | CUPS (enabled), cups-browsed, HPLIP, Gutenprint, Foomatic, SANE + airscan, Avahi/mDNS |
+| Extras | pipewire, bluetooth, fprintd, power-profiles-daemon, SSH server (enabled; reachable over Tailscale only), snapper, rclone |
 
 Live medium: user `liveuser` (no password, passwordless sudo), root password `edex`. The desktop starts
 automatically; press the **INSTALL** button in the top bar, run `edex-install`, or pick "Install eDEX-OS"
@@ -43,7 +46,10 @@ docker run --rm --privileged --device /dev/fuse -v "$PWD:/workspace" -w /workspa
 ls out/            # edex-os-*.iso + checksums, out/repo/ with the packages
 ```
 
-On a CachyOS/Arch host `./buildiso.sh` runs the same script with sudo. Needs about 12 GB of disk and
+The ISO is about 5 GB. GitHub releases attach it in parts (`scripts/split-iso.sh`); join them with
+`cat edex-os-x86_64-<version>.iso.part* > edex-os-x86_64-<version>.iso` and check the `.sha256`.
+
+On a CachyOS/Arch host `./buildiso.sh` runs the same script with sudo. Needs about 30 GB of disk and
 network access to the Arch, CachyOS and AUR mirrors.
 
 ## Test

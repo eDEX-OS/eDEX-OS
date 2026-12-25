@@ -1,5 +1,29 @@
 # Changelog
 
+## 2.0.0 — 2026-12-24
+
+**eDEX-OS is now the same system as the reference eDEX-OS laptop**, with eDEX-DE 4.13.1.
+
+* **eDEX-DE 4.13.1** (from 3.3.1): eDEX Link (your Android phone on the desktop over LAN,
+  Bluetooth, Tailscale or an end-to-end encrypted relay), the Aetheris sidebar and app, Bluetooth
+  pairing with on-screen confirmation, Brave themed to the eDEX accent, Wispr Flow dictation,
+  screen recording and much more; see eDEX-DE's changelog.
+* **The laptop's software, pre-installed:** Brave, VS Code, OnlyOffice, Thunderbird, Signal,
+  Telegram, Discord, qBittorrent, mpv and VLC, Dolphin, Gwenview, Okular, KDE Partition Manager,
+  Meld; Steam, Heroic, Prism Launcher, GameMode, MangoHud and 32-bit Vulkan; Moonlight and Parsec;
+  GitHub CLI, git-lfs, Neovim, micro, OpenJDK 8/17/21, MinGW-w64, kernel headers; CUPS with
+  HPLIP, Gutenprint and Foomatic drivers, SANE scanning; Avahi/mDNS, OpenConnect VPN, rclone,
+  nmap, snapper; Noto CJK, Fira, Liberation and Open Sans fonts.
+* **Services as on the laptop:** printing (CUPS, cups-browsed), Avahi, and the SSH server are
+  enabled on installed systems (the firewall still only lets inbound traffic in over Tailscale);
+  GameMode, GNOME Keyring and xdg-user-dirs run for every user.
+* **zsh with Oh My Zsh is the default shell** (theme darkblood, git plugin); fish stays installed.
+* Brave comes from `brave-bin` and is the default browser (replaces Brave Origin).
+* NVIDIA drivers are still chosen per machine by `chwd`.
+* **The ISO is about 5 GB**, more than GitHub's 2 GiB file limit, so the release attaches it in
+  parts: `cat edex-os-x86_64-2.0.0.iso.part* > edex-os-x86_64-2.0.0.iso`, then check it against
+  the `.sha256`. Installing needs a 32 GB disk.
+
 ## 1.4.2 — 2026-10-08
 
 * **Hardware drivers install themselves (CachyOS `chwd -a`), including NVIDIA's driver**, which
