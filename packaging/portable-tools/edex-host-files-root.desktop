@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Host Files (root)
+Comment=Browse and edit every file on this computer's drives with full access
+Icon=system-file-manager
+Exec=sh -c 'hostdrives mount >/dev/null 2>&1; pkexec /usr/lib/edex-os-portable-tools/root-files "$WAYLAND_DISPLAY"'
+Terminal=false
+Categories=System;FileManager;

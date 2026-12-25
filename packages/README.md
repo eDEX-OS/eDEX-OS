@@ -14,6 +14,7 @@ build consumes. No package fetches sources from the network:
 | `edex-os-live` | `live/` | live-ISO-only bits, removed by the installer |
 | `edex-os-boost-compat` | pinned Arch archive package | Boost 1.91 runtime for the CachyOS Calamares build; live medium only |
 | `snowflake-pt-client` | pinned release tarball | Snowflake pluggable transport (`/usr/bin/snowflake-pt-client`) |
-| AUR: `lyrebird`, `visual-studio-code-bin`, `wlrctl` | `scripts/aur-packages.txt` | pinned commits |
+| `edex-os-portable-tools` | `packaging/portable-tools/` | `hostdrives`, host-drive polkit rules, udiskie user service, launcher entries; depends on the rescue and privacy tools |
+| AUR: `lyrebird`, `visual-studio-code-bin`, `wlrctl`, `proton-drive-for-linux-bin`, `dislocker`, `hfsprogs`, `apfs-fuse-git`, `libfvde-git`, `nwipe` | `scripts/aur-packages.txt` | pinned commits |
 
 `pkgver` is injected by the build script from `git describe`; the PKGBUILDs carry a placeholder.

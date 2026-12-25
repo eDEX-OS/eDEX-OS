@@ -1,0 +1,267 @@
+#!/usr/bin/env bash
+# hostdrives - see and mount the drives of the computer the eDEX-OS stick is running on.
+#
+#   hostdrives                 list host disks/partitions: filesystem, size, label, state
+#   hostdrives mount [--ro] [DEV...]
+#                              mount every mountable host partition (or just DEV...) under
+#                              /mnt/host/<name>, read-write by default (--ro: read-only)
+#   hostdrives unlock DEV      unlock a LUKS or BitLocker volume (asks for its password or
+#                              recovery key), then mount what is inside
+#   hostdrives umount          unmount everything under /mnt/host and lock what was unlocked
+#   hostdrives fix-ntfs DEV    Windows "Fast Startup"/hibernation left DEV unclean: explains
+#                              the risk and, only after you type YES, removes the hiberfile
+#                              (ntfs-3g remove_hiberfile) so it can be mounted read-write
+#   hostdrives --apfs-rw ...   allow read-write APFS (experimental driver) instead of read-only
+#
+# Never touches the stick it runs from. Windows/FAT/exFAT files are mounted as owned by you,
+# so you can write them without root. Needs root; re-runs itself through pkexec/sudo (the
+# eDEX-OS polkit rule lets wheel users do that without a password prompt).
+
+set -uo pipefail
+PROG=hostdrives
+BASE=/mnt/host
+STATE=/run/hostdrives
+RO=0 APFS_RW=0
+
+die()  { echo "$PROG: $*" >&2; exit 1; }
+info() { echo "$PROG: $*"; }
+
+# ------------------------------------------------------------ privilege
+if (( EUID != 0 )); then
+    if [[ -n ${WAYLAND_DISPLAY:-}${DISPLAY:-} ]] && command -v pkexec >/dev/null && [[ ! -t 0 ]]; then
+        exec pkexec /usr/bin/hostdrives --as-user "$(id -u)" "$@"
+    fi
+    if command -v pkexec >/dev/null; then
+        exec pkexec /usr/bin/hostdrives --as-user "$(id -u)" "$@"
+    fi
+    exec sudo /usr/bin/hostdrives --as-user "$(id -u)" "$@"
+fi
+
+OWNER_UID=${PKEXEC_UID:-${SUDO_UID:-0}}
+if [[ ${1:-} == --as-user ]]; then OWNER_UID=$2; shift 2; fi
+OWNER_GID=$(id -g "$OWNER_UID" 2>/dev/null || echo 0)
+
+args=()
+for a in "$@"; do
+    case $a in
+        --ro) RO=1 ;;
+        --apfs-rw) APFS_RW=1 ;;
+        -h|--help) sed -n 2,20p "$0"; exit 0 ;;
+        *) args+=("$a") ;;
+    esac
+done
+set -- "${args[@]}"
+CMD=${1:-list}; shift || true
+# read-only flags for mdadm/vgchange/cryptsetup and dislocker
+RO_FLAG=() DIS_RO=()
+if (( RO )); then RO_FLAG=(--readonly); DIS_RO=(-r); fi
+mkdir -p "$STATE"
+
+# ------------------------------------------------------------ the stick itself
+# Disks that carry the running root (through dm-crypt etc.), plus anything holding the
+# Ventoy partitions of the same stick: never listed, never mounted.
+stick_disks() {
+    local src dev
+    src=$(findmnt -nvo SOURCE /) || true
+    for dev in "$src" $(findmnt -nvo SOURCE /boot 2>/dev/null); do
+        [[ -b $dev ]] || continue
+        lsblk -nsro NAME,TYPE "$dev" 2>/dev/null | awk '$2=="disk"{print "/dev/"$1}'
+    done
+    blkid -t LABEL=Ventoy -o device 2>/dev/null | while read -r d; do
+        lsblk -nsro NAME,TYPE "$d" | awk '$2=="disk"{print "/dev/"$1}'
+    done
+    blkid -t LABEL=VTOYEFI -o device 2>/dev/null | while read -r d; do
+        lsblk -nsro NAME,TYPE "$d" | awk '$2=="disk"{print "/dev/"$1}'
+    done
+}
+mapfile -t STICK < <(stick_disks | sort -u)
+is_stick() {  # $1 = any block device
+    local d
+    for d in $(lsblk -nsro NAME,TYPE "$1" 2>/dev/null | awk '$2=="disk"{print "/dev/"$1}'); do
+        for s in "${STICK[@]}"; do [[ $d == "$s" ]] && return 0; done
+    done
+    return 1
+}
+
+# ------------------------------------------------------------ helpers
+fstype() { blkid -p -o value -s TYPE "$1" 2>/dev/null || lsblk -ndo FSTYPE "$1"; }
+label()  { blkid -p -o value -s LABEL "$1" 2>/dev/null || true; }
+mpoint() { findmnt -nro TARGET -S "$1" 2>/dev/null | head -n1; }
+safe()   { tr -c 'A-Za-z0-9._-' '_' <<<"$1" | sed 's/_*$//; s/^_*//' | cut -c1-40; }
+target_for() {
+    local dev=$1 l n
+    l=$(safe "$(label "$dev")"); n=${dev##*/}
+    echo "$BASE/$n${l:+-$l}"
+}
+ntfs_state() {  # prints ok | hibernated | unclean
+    local rc=0
+    ntfs-3g.probe --readwrite "$1" >/dev/null 2>&1 || rc=$?
+    case $rc in 0) echo ok ;; 14) echo hibernated ;; 15) echo unclean ;; *) echo "unknown($rc)" ;; esac
+}
+host_devices() {  # all partitions/whole-disk filesystems/LVs/md that are not the stick
+    lsblk -nrpo NAME,TYPE | while read -r name type; do
+        case $type in part|disk|lvm|crypt|raid*|md|rom) ;; *) continue ;; esac
+        case $name in /dev/zram*|/dev/loop*|/dev/ram*) continue ;; esac
+        [[ $name == /dev/mapper/hostdrives-* || $type != crypt ]] || continue
+        is_stick "$name" && continue
+        # a disk with partitions is shown through its partitions
+        if [[ $type == disk ]] && (( $(lsblk -nro NAME "$name" | wc -l) > 1 )); then continue; fi
+        echo "$name"
+    done
+}
+state_of() {
+    local dev=$1 t m
+    t=$(fstype "$dev"); m=$(mpoint "$dev")
+    case $t in
+        crypto_LUKS)  if grep -qx crypt <<<"$(lsblk -nro TYPE "$dev")"; then echo "LUKS, unlocked"; else echo "LUKS, LOCKED (hostdrives unlock $dev)"; fi ;;
+        BitLocker)    if [[ -e $STATE/bitlocker-${dev##*/}/dislocker-file ]]; then echo "BitLocker, unlocked"; else echo "BitLocker, LOCKED (hostdrives unlock $dev)"; fi ;;
+        ntfs)         s=$(ntfs_state "$dev"); [[ $s == ok ]] && echo "${m:-not mounted}" || echo "${m:-not mounted}; Windows $s - read-only until 'hostdrives fix-ntfs $dev'" ;;
+        apfs)         echo "${m:-not mounted} (APFS; FileVault-encrypted volumes need fvdetools/apfs-fuse password)" ;;
+        LVM2_member)  echo "LVM PV (activated by 'hostdrives mount')" ;;
+        linux_raid_member) echo "RAID member (assembled by 'hostdrives mount')" ;;
+        swap|"")      echo "${t:-no filesystem}" ;;
+        *)            echo "${m:-not mounted}" ;;
+    esac
+}
+
+cmd_list() {
+    printf '%-22s %8s %-12s %-20s %s\n' DEVICE SIZE FILESYSTEM LABEL STATE
+    local dev
+    while read -r dev; do
+        printf '%-22s %8s %-12s %-20s %s\n' "$dev" "$(lsblk -ndo SIZE "$dev")" "$(fstype "$dev")" \
+            "$(label "$dev" | cut -c1-20)" "$(state_of "$dev")"
+    done < <(host_devices)
+    ((${#STICK[@]})) && echo "(stick not shown: ${STICK[*]})"
+}
+
+do_mount() {  # dev target
+    local dev=$1 tgt=$2 t mode rc=0
+    t=$(fstype "$dev")
+    mode=rw; (( RO )) && mode=ro
+    local own="uid=$OWNER_UID,gid=$OWNER_GID"
+    mkdir -p "$tgt"
+    case $t in
+        ntfs)
+            if [[ $mode == rw && $(ntfs_state "$dev") != ok ]]; then
+                info "$dev: Windows hibernated/Fast Startup ($(ntfs_state "$dev")) - mounting READ-ONLY. Shut Windows down fully (Shift+Shut down), or run 'hostdrives fix-ntfs $dev'."
+                mode=ro
+            fi
+            mount -t ntfs3 -o "$mode,$own,iocharset=utf8,windows_names" "$dev" "$tgt" 2>/dev/null \
+                || ntfs-3g -o "$mode,$own,windows_names,big_writes" "$dev" "$tgt" || rc=$? ;;
+        vfat|msdos) mount -t vfat -o "$mode,$own,umask=022,utf8,shortname=mixed" "$dev" "$tgt" || rc=$? ;;
+        exfat)      mount -t exfat -o "$mode,$own,umask=022" "$dev" "$tgt" || rc=$? ;;
+        hfsplus)
+            # the kernel driver only writes un-journaled HFS+; journaled volumes come up read-only
+            mount -t hfsplus -o "$mode,$own" "$dev" "$tgt" 2>/dev/null || mount -t hfsplus -o "ro,$own" "$dev" "$tgt" || rc=$?
+            [[ $mode == rw ]] && grep -qw ro <<<"$(findmnt -nro OPTIONS "$tgt")" && info "$dev: journaled HFS+ is read-only on Linux (disable journaling in macOS Disk Utility to write)" ;;
+        hfs)        mount -t hfs -o "ro,$own" "$dev" "$tgt" || rc=$? ;;
+        apfs)
+            if modinfo apfs >/dev/null 2>&1 && mount -t apfs -o "$( (( APFS_RW && ! RO )) && echo readwrite || echo ro),$own" "$dev" "$tgt" 2>/dev/null; then :
+            elif command -v apfs-fuse >/dev/null; then apfs-fuse -o "allow_other,$own" "$dev" "$tgt" || rc=$?
+            else rc=1; fi
+            (( ! APFS_RW )) && info "$dev: APFS mounted read-only (use --apfs-rw for the experimental write driver)" ;;
+        iso9660|udf) mount -o ro "$dev" "$tgt" 2>/dev/null || mount -o "$mode" "$dev" "$tgt" || rc=$? ;;
+        ext2|ext3|ext4|btrfs|xfs|f2fs|jfs|nilfs2|reiserfs|bcachefs)
+            mount -o "$mode" "$dev" "$tgt" || rc=$? ;;
+        *) rmdir "$tgt" 2>/dev/null; return 2 ;;
+    esac
+    if (( rc )); then rmdir "$tgt" 2>/dev/null; info "$dev ($t): mount FAILED"; return 1; fi
+    info "$dev ($t) -> $tgt [$(findmnt -nro OPTIONS "$tgt" | cut -d, -f1)]"
+}
+
+cmd_mount() {
+    # RAID and LVM first, so their volumes appear as devices
+    if command -v mdadm >/dev/null && [[ -n $(blkid -t TYPE=linux_raid_member -o device 2>/dev/null) ]]; then
+        mdadm --assemble --scan "${RO_FLAG[@]}" >/dev/null 2>&1 && touch "$STATE/md-assembled"
+    fi
+    if command -v vgchange >/dev/null; then
+        local vg
+        for vg in $(vgs --noheadings -o vg_name 2>/dev/null); do
+            local pv_is_stick=0 pv
+            for pv in $(pvs --noheadings -o pv_name -S vg_name="$vg" 2>/dev/null); do is_stick "$pv" && pv_is_stick=1; done
+            (( pv_is_stick )) && continue
+            vgchange -ay "${RO_FLAG[@]}" "$vg" >/dev/null && echo "$vg" >>"$STATE/vgs"
+        done
+    fi
+    local devs=("$@") dev n=0
+    ((${#devs[@]})) || mapfile -t devs < <(host_devices)
+    for dev in "${devs[@]}"; do
+        [[ -b $dev ]] || { info "$dev: not a block device"; continue; }
+        is_stick "$dev" && { info "$dev: is the eDEX stick, skipped"; continue; }
+        [[ -n $(mpoint "$dev") ]] && { info "$dev: already mounted at $(mpoint "$dev")"; continue; }
+        case $(fstype "$dev") in
+            crypto_LUKS|BitLocker) info "$dev: encrypted - run 'hostdrives unlock $dev'"; continue ;;
+            swap|LVM2_member|linux_raid_member|"") continue ;;
+        esac
+        do_mount "$dev" "$(target_for "$dev")" && n=$((n+1))
+    done
+    info "$n mounted under $BASE"
+}
+
+cmd_unlock() {
+    local dev=${1:?usage: hostdrives unlock DEV} t name
+    t=$(fstype "$dev"); name=hostdrives-${dev##*/}
+    case $t in
+        crypto_LUKS)
+            cryptsetup open "${RO_FLAG[@]}" "$dev" "$name" || die "unlock failed"
+            echo "/dev/mapper/$name" >>"$STATE/luks"
+            udevadm settle
+            if [[ $(fstype "/dev/mapper/$name") == LVM2_member ]]; then cmd_mount; else
+                do_mount "/dev/mapper/$name" "$(target_for "$dev")"; fi ;;
+        BitLocker)
+            command -v dislocker >/dev/null || die "dislocker is not installed"
+            local d=$STATE/bitlocker-${dev##*/}
+            mkdir -p "$d"
+            echo "BitLocker: enter the user password, or press Enter and then give the 48-digit recovery key."
+            read -rsp "Password (empty = use recovery key): " pw; echo
+            if [[ -n $pw ]]; then dislocker -V "$dev" -u"$pw" "${DIS_RO[@]}" -- "$d" || die "wrong password?"
+            else read -rp "Recovery key: " rk; dislocker -V "$dev" -p"$rk" "${DIS_RO[@]}" -- "$d" || die "wrong recovery key?"; fi
+            unset pw rk
+            echo "$d" >>"$STATE/bitlocker"
+            local tgt; tgt=$(target_for "$dev")
+            mkdir -p "$tgt"
+            local mode=rw; (( RO )) && mode=ro
+            mount -t ntfs3 -o "loop,$mode,uid=$OWNER_UID,gid=$OWNER_GID,iocharset=utf8" "$d/dislocker-file" "$tgt" 2>/dev/null \
+                || ntfs-3g -o "loop,$mode,uid=$OWNER_UID,gid=$OWNER_GID" "$d/dislocker-file" "$tgt" || die "mount failed"
+            info "$dev (BitLocker) -> $tgt" ;;
+        *) die "$dev is $t, not LUKS or BitLocker" ;;
+    esac
+}
+
+cmd_umount() {
+    local m
+    while read -r m; do umount "$m" 2>/dev/null || umount -l "$m"; rmdir "$m" 2>/dev/null; done \
+        < <(findmnt -nro TARGET | grep "^$BASE/" | sort -r)
+    if [[ -f $STATE/bitlocker ]]; then while read -r m; do umount "$m" 2>/dev/null; done <"$STATE/bitlocker"; rm -f "$STATE/bitlocker"; fi
+    if [[ -f $STATE/vgs ]]; then while read -r m; do vgchange -an "$m" >/dev/null 2>&1; done <"$STATE/vgs"; rm -f "$STATE/vgs"; fi
+    if [[ -f $STATE/luks ]]; then while read -r m; do cryptsetup close "${m##*/}" 2>/dev/null; done <"$STATE/luks"; rm -f "$STATE/luks"; fi
+    [[ -f $STATE/md-assembled ]] && { mdadm --stop --scan >/dev/null 2>&1; rm -f "$STATE/md-assembled"; }
+    info "all host drives unmounted"
+}
+
+cmd_fix_ntfs() {
+    local dev=${1:?usage: hostdrives fix-ntfs DEV} s
+    [[ $(fstype "$dev") == ntfs ]] || die "$dev is not NTFS"
+    s=$(ntfs_state "$dev")
+    [[ $s == ok ]] && { info "$dev is clean; nothing to fix"; return 0; }
+    cat <<EOF
+$dev is marked by Windows as $s (Fast Startup or hibernation).
+The SAFE fix: boot Windows and shut it down with Shift+"Shut down" (or disable Fast Startup).
+The forced fix removes the hibernation file: any programs/documents that were open in the
+hibernated Windows session are LOST, and Windows will do a normal (cold) boot next time.
+EOF
+    read -rp "Type YES to remove the hiberfile and mount $dev read-write: " ans
+    [[ $ans == YES ]] || die "cancelled"
+    local tgt; tgt=$(target_for "$dev"); mkdir -p "$tgt"
+    ntfs-3g -o "remove_hiberfile,rw,uid=$OWNER_UID,gid=$OWNER_GID" "$dev" "$tgt" || die "ntfs-3g failed"
+    info "$dev -> $tgt (read-write, hiberfile removed)"
+}
+
+case $CMD in
+    list|ls)      cmd_list ;;
+    mount)        cmd_mount "$@" ;;
+    unlock)       cmd_unlock "$@" ;;
+    umount|unmount) cmd_umount ;;
+    fix-ntfs)     cmd_fix_ntfs "$@" ;;
+    *) die "unknown command '$CMD' (try --help)" ;;
+esac

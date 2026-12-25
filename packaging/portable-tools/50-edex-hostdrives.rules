@@ -1,0 +1,27 @@
+// eDEX-OS portable stick: the owner (an active, local wheel user) mounts, unlocks and
+// writes the host computer's drives without a password prompt.
+// Not covered (still asks for the password): formatting/partitioning (udisks2 modify-device,
+// format), and everything for inactive/remote sessions.
+polkit.addRule(function(action, subject) {
+    if (!subject.local || !subject.active || !subject.isInGroup("wheel"))
+        return polkit.Result.NOT_HANDLED;
+    var passwordless = [
+        "org.edex.hostdrives",
+        "org.edex.hostfiles-root",
+        "org.freedesktop.udisks2.filesystem-mount",
+        "org.freedesktop.udisks2.filesystem-mount-system",
+        "org.freedesktop.udisks2.filesystem-mount-other-seat",
+        "org.freedesktop.udisks2.filesystem-unmount-others",
+        "org.freedesktop.udisks2.encrypted-unlock",
+        "org.freedesktop.udisks2.encrypted-unlock-system",
+        "org.freedesktop.udisks2.encrypted-unlock-other-seat",
+        "org.freedesktop.udisks2.loop-setup",
+        "org.freedesktop.udisks2.eject-media",
+        "org.freedesktop.udisks2.eject-media-system",
+        "org.freedesktop.udisks2.power-off-drive",
+        "org.freedesktop.udisks2.power-off-drive-system"
+    ];
+    if (passwordless.indexOf(action.id) >= 0)
+        return polkit.Result.YES;
+    return polkit.Result.NOT_HANDLED;
+});

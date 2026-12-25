@@ -1,0 +1,11 @@
+[Unit]
+Description=Automount removable drives (udiskie) for the eDEX-DE session
+PartOf=edex-de.service
+After=edex-de.service
+
+[Service]
+ExecStart=/usr/bin/udiskie --automount --notify --no-tray
+Restart=on-failure
+
+[Install]
+WantedBy=edex-de.service

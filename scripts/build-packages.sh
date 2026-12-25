@@ -98,6 +98,7 @@ build_local edex-os-branding branding
 build_local edex-os-calamares-config calamares
 build_local edex-os-greetd-config packaging/greetd
 build_local edex-os-live live
+build_local edex-os-portable-tools packaging/portable-tools
 
 # Packages with a checksum-pinned upstream source (not built from this tree).
 for name in edex-os-boost-compat snowflake-pt-client; do

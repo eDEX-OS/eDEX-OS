@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Host Drives
+Comment=List and mount this computer's drives under /mnt/host
+Icon=drive-harddisk
+Exec=kitty --hold hostdrives mount
+Terminal=false
+Categories=System;

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Runs (via pkexec) the file manager as root on the invoking user's Wayland display.
+# $1 = WAYLAND_DISPLAY of the caller (pkexec clears the environment).
+uid=${PKEXEC_UID:?run through pkexec}
+export XDG_RUNTIME_DIR=/run/user/$uid WAYLAND_DISPLAY=${1:-wayland-1} GDK_BACKEND=wayland QT_QPA_PLATFORM=wayland
+mkdir -p /mnt/host
+exec dbus-run-session -- nemo --no-desktop /mnt/host

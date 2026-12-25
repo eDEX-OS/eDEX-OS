@@ -1,0 +1,48 @@
+# Maintainer: eDEX-OS Project <https://github.com/eDEX-OS>
+pkgname=edex-os-portable-tools
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Access the host computer's drives (any OS) plus the Tor, privacy and rescue tool set"
+arch=('any')
+url="https://github.com/eDEX-OS/eDEX-OS"
+license=('GPL-3.0-only')
+depends=(
+    # filesystems of Windows, macOS and Linux hosts
+    'ntfs-3g' 'exfatprogs' 'dosfstools' 'e2fsprogs' 'btrfs-progs' 'xfsprogs' 'f2fs-tools' 'jfsutils'
+    'nilfs-utils' 'udftools' 'mtools' 'apfsprogs'
+    # encryption / volume management
+    'cryptsetup' 'lvm2' 'mdadm'
+    # desktop integration
+    'udisks2' 'udiskie' 'gvfs' 'gvfs-mtp' 'gvfs-smb' 'polkit' 'nemo' 'kitty'
+    # rescue
+    'testdisk' 'gparted' 'smartmontools' 'hdparm' 'nvme-cli' 'os-prober'
+    # Tor
+    'tor' 'torsocks' 'nyx' 'torbrowser-launcher' 'onionshare' 'proxychains-ng'
+    # privacy / security
+    'veracrypt' 'mat2' 'bleachbit' 'wireguard-tools' 'openvpn' 'macchanger' 'nmap' 'wireshark-cli'
+    'aircrack-ng' 'gnupg' 'age' 'rclone' 'yubikey-manager' 'libfido2'
+)
+optdepends=(
+    'dislocker: BitLocker volumes'
+    'hfsprogs: fsck/mkfs for HFS+'
+    'apfs-fuse-git: read APFS (including encrypted) via FUSE'
+    'linux-apfs-rw-dkms: APFS kernel driver (experimental write)'
+    'libfvde-git: FileVault 2 (Core Storage) volumes'
+    'nwipe: secure disk wiping'
+)
+source=("$pkgname-$pkgver.tar")
+sha256sums=('SKIP')
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+    install -Dm755 hostdrives "$pkgdir/usr/bin/hostdrives"
+    install -Dm755 root-files "$pkgdir/usr/lib/edex-os-portable-tools/root-files"
+    install -Dm644 50-edex-hostdrives.rules "$pkgdir/usr/share/polkit-1/rules.d/50-edex-hostdrives.rules"
+    install -Dm644 org.edex.hostdrives.policy "$pkgdir/usr/share/polkit-1/actions/org.edex.hostdrives.policy"
+    install -Dm644 edex-udiskie.service "$pkgdir/usr/lib/systemd/user/edex-udiskie.service"
+    install -d "$pkgdir/usr/lib/systemd/user/edex-de.service.wants"
+    ln -s ../edex-udiskie.service "$pkgdir/usr/lib/systemd/user/edex-de.service.wants/edex-udiskie.service"
+    install -Dm644 edex-host-files-root.desktop "$pkgdir/usr/share/applications/edex-host-files-root.desktop"
+    install -Dm644 edex-hostdrives.desktop "$pkgdir/usr/share/applications/edex-hostdrives.desktop"
+    install -dm755 "$pkgdir/mnt/host"
+}
