@@ -23,6 +23,8 @@ Ships **eDEX-DE 4.15.0** and the package set chosen for the eDEX-OS USB stick.
   switcheroo-control, bolt (Thunderbolt), iio-sensor-proxy, fwupd, usbmuxd, ModemManager,
   usb_modeswitch, and `mesa-utils`, `vulkan-tools`, `libva-utils` for diagnostics.
 * **Laptop parity:** aria2, pv, QEMU (`qemu-base`, `qemu-ui-gtk`, `edk2-ovmf`).
+* **Live ISO:** udiskie automounting is masked in the live session, so it cannot grab a disk the
+  installer has just partitioned; installed systems keep it.
 
 ## 2.0.0 — 2026-12-24
 
