@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 — unreleased
+## 2.1.0 — 2026-12-26
 
 Ships **eDEX-DE 4.15.0** and the package set chosen for the eDEX-OS USB stick.
 
