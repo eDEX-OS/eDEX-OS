@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.1 — 2026-12-26
+
+* **Fix: systems installed with the graphical installer did not boot.** Calamares copies the live
+  tree with rsync, which stored the zero tail of `vmlinuz` as a btrfs hole; GRUB's btrfs driver
+  then read the kernel 512 bytes short ("premature end of file"). The kernel step now rewrites the
+  boot files without holes. (The unattended install path was not affected.)
+
 ## 2.1.0 — 2026-12-26
 
 Ships **eDEX-DE 4.15.0** and the package set chosen for the eDEX-OS USB stick.

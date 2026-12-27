@@ -8,6 +8,13 @@ ROOT=${1:?target root}
 
 echo "==> kernel images in $ROOT/boot:"; ls "$ROOT/boot"/vmlinuz-* 2>/dev/null || echo "    (none yet)"
 [ -f "$ROOT/boot/vmlinuz-linux-cachyos" ] || cp /run/archiso/bootmnt/arch/boot/x86_64/vmlinuz-linux-cachyos "$ROOT/boot/"
+# Calamares' unpackfs (rsync) stores the zero tail of vmlinuz as an implicit hole. GRUB's btrfs
+# driver then stops short of the file end ("premature end of file", no boot). Rewrite every
+# boot file without holes.
+for f in "$ROOT"/boot/vmlinuz-* "$ROOT"/boot/*-ucode.img; do
+    [ -f "$f" ] || continue
+    cp --sparse=never --preserve=mode,ownership,timestamps "$f" "$f.dense" && mv -f "$f.dense" "$f"
+done
 
 # Live-only initramfs configuration goes away; the stock linux-cachyos preset comes back.
 rm -f "$ROOT/etc/mkinitcpio.conf.d/archiso.conf"
