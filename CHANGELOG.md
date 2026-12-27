@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1.2 — 2026-12-26
+
+Encrypted installs with the graphical installer work end to end (tested in QEMU: install with
+"Encrypt system", one passphrase at boot, eDEX greeter).
+
+* **Fix: grubcfg never ran.** CachyOS' grubcfg only acts when the bootloader choice
+  (`packagechooser_bootloader`) is GRUB, and eDEX-OS shows no such page, so `/etc/default/grub`
+  was never configured: no `cryptdevice=` (encrypted installs dropped to an emergency shell), no
+  `GRUB_ENABLE_CRYPTODISK` (grub-install refused to install to an encrypted disk), no eDEX kernel
+  parameters. A small `edexbootloader` job now sets it; the kernel step also enables cryptodisk.
+* **Fix: second passphrase prompt for encrypted swap.** The LUKS keyfile is created before fstab
+  writes `/etc/crypttab`, and crypttab uses plain `luks` options (no Debian-only `keyscript`).
+
 ## 2.1.1 — 2026-12-26
 
 * **Fix: systems installed with the graphical installer did not boot.** Calamares copies the live

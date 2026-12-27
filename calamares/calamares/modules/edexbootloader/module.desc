@@ -1,0 +1,6 @@
+# eDEX-OS: tell the CachyOS Calamares modules that GRUB is the bootloader.
+---
+type:       "job"
+name:       "edexbootloader"
+interface:  "python"
+script:     "main.py"

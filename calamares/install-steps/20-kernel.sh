@@ -16,6 +16,20 @@ for f in "$ROOT"/boot/vmlinuz-* "$ROOT"/boot/*-ucode.img; do
     cp --sparse=never --preserve=mode,ownership,timestamps "$f" "$f.dense" && mv -f "$f.dense" "$f"
 done
 
+# Encrypted root with /boot inside it: GRUB must unlock LUKS itself, and grub-install refuses
+# ("attempt to install to encrypted disk without cryptodisk enabled") unless this is set.
+# Calamares' grubcfg leaves the stock commented line alone, so enable it here.
+root_src=$(findmnt -nvo SOURCE "$ROOT" 2>/dev/null || true)
+boot_src=$(findmnt -nvo SOURCE "$ROOT/boot" 2>/dev/null || true)
+if [ -n "$root_src" ] && grep -qx crypt <<<"$(lsblk -nso TYPE "$root_src" 2>/dev/null)" && [ -z "$boot_src" ] && [ -f "$ROOT/etc/default/grub" ]; then
+    if grep -q '^#\?GRUB_ENABLE_CRYPTODISK=' "$ROOT/etc/default/grub"; then
+        sed -i 's/^#\?GRUB_ENABLE_CRYPTODISK=.*/GRUB_ENABLE_CRYPTODISK=y/' "$ROOT/etc/default/grub"
+    else
+        echo 'GRUB_ENABLE_CRYPTODISK=y' >> "$ROOT/etc/default/grub"
+    fi
+    echo "==> encrypted root: GRUB_ENABLE_CRYPTODISK=y"
+fi
+
 # Live-only initramfs configuration goes away; the stock linux-cachyos preset comes back.
 rm -f "$ROOT/etc/mkinitcpio.conf.d/archiso.conf"
 sed 's|%PKGBASE%|linux-cachyos|g' "$ROOT/usr/share/mkinitcpio/hook.preset" > "$ROOT/etc/mkinitcpio.d/linux-cachyos.preset"
