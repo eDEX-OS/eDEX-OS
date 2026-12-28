@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.4 — 2026-12-27
+
+Ships **eDEX-DE 4.16.6** (from 4.16.4).
+
+* **eDEX Link relay:** the relay connection no longer drops and reconnects every 90 seconds while
+  the phone is away (keepalive every 60 s, inside the proxy's idle timeout).
+* **eDEX Link diagnostics:** each link that ends logs its duration, frame counts and why it ended.
+
 ## 2.1.3 — 2026-12-27
 
 Ships **eDEX-DE 4.16.4** (from 4.15.0).
