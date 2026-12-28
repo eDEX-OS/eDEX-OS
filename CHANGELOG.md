@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.3 — 2026-12-27
+
+Ships **eDEX-DE 4.16.4** (from 4.15.0).
+
+* **eDEX Link 1.2** (with the eDEX Launcher's Link 1.2 on the phone): keepalive in step with the
+  phone, a Link mark in the bar, Link app panes for devices, calls, transfers, phone media in the
+  MEDIA panel, and an eDEX Link section in Settings.
+* **Pairing:** pair again at any time (PHONE panel, Link app, Settings → Bluetooth → eDEX Link),
+  the `edexlink://pair` link shown as text with COPY PAIRING LINK, and Forget this phone in Settings.
+* All eDEX-DE 4.15.1–4.16.4 fixes; see eDEX-DE's changelog.
+
 ## 2.1.2 — 2026-12-26
 
 Encrypted installs with the graphical installer work end to end (tested in QEMU: install with

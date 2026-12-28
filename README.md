@@ -12,7 +12,7 @@ Hyprland, with a matching greetd login screen.
 | Area | What you get |
 |---|---|
 | Kernel & packages | `linux-cachyos`; the installer enables the x86-64-v3/v4 CachyOS repositories your CPU supports |
-| Desktop | Hyprland + eDEX-DE 4.15: terminal, file browser, dashboard, on-screen keyboard, launcher, 14-category settings, privacy panel, notifications, power menu, eDEX Link (phone on the desktop), Aetheris sidebar, `edex-greeter` under `cage` |
+| Desktop | Hyprland + eDEX-DE 4.16: terminal, file browser, dashboard, on-screen keyboard, launcher, 14-category settings, privacy panel, notifications, power menu, eDEX Link (phone on the desktop), Aetheris sidebar, `edex-greeter` under `cage` |
 | Tor | `edex-tor-mode off / socks5 / transparent`: transparent mode redirects all TCP and DNS through Tor with a **fail-closed** nftables policy (LAN, DHCP and Tailscale excepted; `--strict` blocks Tailscale too) and rolls back if Tor cannot bootstrap; obfs4 (lyrebird) and Snowflake bridges; Tor Browser launcher, OnionShare, torsocks, proxychains-ng, nyx |
 | Tailscale | pre-installed, your user is made the operator, exit nodes / LAN access / advertising from the privacy panel |
 | VPN | WireGuard (create tunnels from the privacy panel) and OpenVPN through NetworkManager |
