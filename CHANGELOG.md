@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.5 — 2026-12-28
+
+Ships **eDEX-DE 4.16.7** (from 4.16.6).
+
+* **eDEX Link relay:** after a new pairing, until the phone first uses the relay, the laptop asks
+  the relay whether the pair is ready once a minute instead of every 2 seconds.
+
 ## 2.1.4 — 2026-12-27
 
 Ships **eDEX-DE 4.16.6** (from 4.16.4).
